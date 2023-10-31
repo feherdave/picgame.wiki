@@ -2,3 +2,9 @@ The hardware of the device is really simplistic. It can be powered by any kind o
 * interfacing the keypad
 * interfacing the LCD
 * interfacing the speaker
+
+# Interfacing the keypad
+
+# Interfacing the LCD
+
+# Interfacing the speaker
