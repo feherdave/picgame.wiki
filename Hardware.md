@@ -232,7 +232,9 @@ Have a look at the following time diagram on how it's working:
 
 The only thing to watch out is that it has push-pull outputs, meaning if an output is in low state it sinks current! This becomes crucial when the user presses multiple keys simultaneously in the same row, like when '1' and 'A' are pressed together while row #1 is selected. In such cases, a short circuit could occur between two output pins of the CD4028, which is something we want to avoid. To prevent this issue, diodes have been added to all used outputs of the CD4028, inhibiting current flow 'backwards' to the decoder IC.
 
-
 # Interfacing the LCD
+
+For interfacing the LCD (actually the LCD driver) we are using several control signals (RS, R/W and E) and 4 pins of the data lines (DB7 to DB4, since we are using 4-bit communication mode). There's nothing really special about this. The only thing I found important is: because of 4-bit mode, DB3 to DB0 pins are not used. But they can't be just simply grounded because read operation is used for checking the busy flag (BF) of the driver (more details can be found on this signal in the HD44780 manual). In a nutshell: the BF tells whether the driver is finished with the latest command or not. So, when we select read operation and put E to high then all data pins become outputs. And when this happens it's not a good idea to connect them directly to ground so there are some grounding resistors used.
+For the backlight control there is a simple driver circuit with an NPN transistor which could be any other low signal or switching type or it could be even a MOSFET. Only the serial resistance value is important for the long life of the LCD backlight LED.
 
 # Interfacing the speaker
