@@ -214,7 +214,7 @@ Now we are good to go, we even have one more spare pin, namely RA5. That happens
 
 # Interfacing the keypad
 
-The keypad itself consists of a 4-column by 4-row rubber keypad. Scanning is achieved by cyclically applying a high-level voltage to each column, one at a time, and then checking the voltage on the row sense inputs. Once we identify the selected column and the high state row, determining the pressed character becomes straightforward.
+The keypad itself is a 4-column by 4-row rubber keypad. Scanning is achieved by cyclically applying a high-level voltage to each column, one at a time, and then checking the voltage on the row sense inputs. Once we identify the selected column and the high state row, determining the pressed character becomes straightforward.
 
 To optimize I/O usage, I mentioned earlier that we're utilizing encoded signals. This is feasible because we have 4 columns, necessitating representation of 4 different states. We accomplish this using 2 binary signals (specifically RB1 & RB0 outputs) since their combinations result in exactly four distinct states:
 
