@@ -53,6 +53,7 @@ There are a few custom libraries used in the project which of course are written
 This is pretty small library and quite project specific. It contains all the characters that present on the keypad in an array (eeprom_keys[] - these will be copied into RAM during init to make it easy to use), and the routine (kbd_eval()) for decoding the actually pressed key based on the column selection and the row sense signals:
 
 <code>eeprom char eeprom_keys[] = "123A456B789C*0#D";</code>
+
 <code>char kbd_eval(uint8_t row, uint8_t col);</code>
 
 The kbd_eval() function doesn't directly access the actual PORT bytes so it could be reused in other projects. Only one thing to note is that value of _row_ argument is the raw value of the row sensing input port byte. That means that we must take into account disinct bits represent each row.
