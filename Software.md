@@ -4,7 +4,7 @@ When delving into the realm of microcontrollers, we quickly encounter their inhe
 
 * 1 kW flash (program) memory
 * 224 B RAM
-* Stack depth: 8 (which will have consequences—more on this later)
+* Stack depth: 8 (which will have consequences — more on this later)
 
 Seems a bit modest, doesn't it? However, the PIC16F627 comes with some valuable hardware features that can be harnessed:
 
@@ -42,7 +42,18 @@ Enter the CCP (Capture/Compare/PWM) module, specifically using PWM mode. Althoug
 
 # The source and beyond
 
-In this part I will try to showcase the overall structure of the software then go into details on each part and tell the why's when some strange solution comes along the way.
+In this section, I aim to showcase the overall structure of the software, delve into specific parts, and offer insights into the rationale behind certain design choices.
+
+To begin, let's revisit the earlier mention of the stack size being limited to 8. This size constraint dictates the maximum number of nested function calls. When a function is called, the previous Program Counter (PC) value is stored in the stack to guide the CPU on where to resume once the specific function completes, causing the Stack Pointer (SP) to increase. If the stack reaches its limit and another function call occurs, a stack overflow transpires. This situation resets the SP to 0, rendering the CPU unable to return to the initial point where the first function call happened, as the previous 8 'waypoints' are lost.
+
+Thankfully, the compiler will warn us of potential nesting depth issues. To address this limitation, we have several solutions:
+
+1. Re-design our software: check if we really need to use so much separate functions
+2. Use <code>inline</code> functions
+3. Use function macros (<code>#define</code>)
+
+The problem with #2 is that it's only an advice to the compiler (which can be forced with __attribute__), moreover the free version of the XC compiler doesn't take care at all of inline functions. Although, e.g. in the LCD driver library I still used them in case someone like to reuse my code.
+That's why I used solution #3 a lot, however it's not a very good practice. The biggest problems with it are that we lose type safety completely and since they are not real functions we have no return. Roughly speaking, they are just 'pasted' as is into our code during compile. Anyhow, at least it gives us some kind of encapsulation to make the code more readalbe and better structured.
 
 ## Custom libraries
 
@@ -50,7 +61,7 @@ There are a few custom libraries used in the project which of course are written
 
 ### keypad.h
 
-This is pretty small library and quite project specific. It contains all the characters that present on the keypad in an array (eeprom_keys[] - these will be copied into RAM during init to make it easy to use), and the routine (kbd_eval()) for decoding the actually pressed key based on the column selection and the row sense signals:
+This is a pretty small library and quite project specific. It contains all the characters that present on the keypad in an array (eeprom_keys[] - these will be copied into RAM during init to make it easy to use), and the routine (kbd_eval()) for decoding the actually pressed key based on the column selection and the row sense signals:
 
 <code>eeprom char eeprom_keys[] = "123A456B789C*0#D";</code>
 
@@ -59,6 +70,19 @@ This is pretty small library and quite project specific. It contains all the cha
 The kbd_eval() function doesn't directly access the actual PORT bytes so it could be reused in other projects. Only one thing to note is that value of _row_ argument is the raw value of the row sensing input port byte. That means that we must take into account disinct bits represent each row.
 
 ### lcd_hd44780.h
+
+It's a tiny library written by me for interfacing any HD44780 compatible LCD using 4-bit mode. It can do the software init of the display - which is required to do when we are unable to fulfill the recommendations of the automatic hardware reset (I found it's better to do the make the LCD work stable)-, and can handle all the write commands supported by the driver. From read operations it supports only reading of BF (busy flag) but if not needed it can be switched off by commenting out `#define LCD_USE_BF`. But without BF check be aware that correct waiting times have to be used after each command for the LCD to work properly.
+I don't want to dig too deep into the internals, so let's take a short look at what high level commands are used from the library:
+
+`inline void LCD_init(void);` - Software initialisation of the LCD driver
+
+`void LCD_putc(char chr);` - Puts one character at the current cursor position
+
+`void LCD_puts(const char* str);` - Writes a null terminated string starting from the current cursor position
+
+`void LCD_gotoxy(uint8_t x, uint8_t y);` - Sets cursor position
+
+`#define LCDClearDisplay()` - Clears display
 
 ## Flowcharts, functions and friends
 
